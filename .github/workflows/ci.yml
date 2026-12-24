@@ -45,3 +45,28 @@ jobs:
           fi
           if [ "$status" -ne 0 ]; then exit 1; fi
           echo "Anti-leak scan passed."
+
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    defaults:
+      run:
+        working-directory: reference/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package with dev extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Lint and format check
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Run tests
+        run: python -m pytest -q
