@@ -1,0 +1,207 @@
+{
+  "schema_version": "btv.data.catalog.v1",
+  "catalog_id": "synthetic_app",
+  "managed_schemas": [
+    "app"
+  ],
+  "datasets": [
+    {
+      "schema": "app",
+      "table": "items",
+      "storage_layer": "app_hot",
+      "rls_classification": "tenant_scoped",
+      "tenant_column": "tenant_id",
+      "identities": {
+        "internal_key": "id",
+        "external_ref": "external_id",
+        "public_handle": "slug"
+      },
+      "columns": [
+        {
+          "name": "id",
+          "sensitivity": "internal",
+          "semantics": "internal_pk",
+          "nullable": false,
+          "null_policy": "forbidden"
+        },
+        {
+          "name": "tenant_id",
+          "sensitivity": "internal",
+          "semantics": "opaque_id",
+          "nullable": false,
+          "null_policy": "forbidden"
+        },
+        {
+          "name": "external_id",
+          "sensitivity": "internal",
+          "semantics": "external_ref",
+          "nullable": true,
+          "null_policy": "honest_null",
+          "source_ref": "source.catalog_feed"
+        },
+        {
+          "name": "slug",
+          "sensitivity": "public",
+          "semantics": "opaque_id",
+          "nullable": false,
+          "null_policy": "forbidden",
+          "public_label": "item_slug"
+        },
+        {
+          "name": "price_minor",
+          "sensitivity": "internal",
+          "semantics": "money_minor_unit",
+          "nullable": false,
+          "null_policy": "forbidden"
+        },
+        {
+          "name": "created_at",
+          "sensitivity": "internal",
+          "semantics": "utc_timestamp",
+          "nullable": false,
+          "null_policy": "forbidden"
+        },
+        {
+          "name": "status",
+          "sensitivity": "public",
+          "semantics": "closed_enum",
+          "nullable": false,
+          "null_policy": "forbidden"
+        }
+      ]
+    },
+    {
+      "schema": "app",
+      "table": "contacts",
+      "storage_layer": "app_hot",
+      "rls_classification": "tenant_scoped",
+      "columns": [
+        {
+          "name": "id",
+          "sensitivity": "internal",
+          "semantics": "internal_pk",
+          "nullable": false,
+          "null_policy": "forbidden"
+        },
+        {
+          "name": "tenant_id",
+          "sensitivity": "internal",
+          "semantics": "opaque_id",
+          "nullable": false,
+          "null_policy": "forbidden"
+        },
+        {
+          "name": "email_address",
+          "sensitivity": "pii",
+          "semantics": "text_sanitized",
+          "nullable": true,
+          "null_policy": "honest_null",
+          "purpose": "Send service notices to the contact",
+          "legal_basis": "contract_execution",
+          "legal_basis_justification": "Needed to deliver the contracted service notices.",
+          "retention_ref": "retention.contacts_v1"
+        },
+        {
+          "name": "health_note_code",
+          "sensitivity": "sensitive_pii",
+          "semantics": "policy_code",
+          "nullable": true,
+          "null_policy": "honest_null",
+          "purpose": "Apply an accessibility adjustment",
+          "legal_basis": "health_protection",
+          "legal_basis_justification": "Stored as a coded value only, limited to the adjustment that the contact requested.",
+          "retention_ref": "retention.contacts_v1",
+          "safeguard": [
+            "encryption_at_rest",
+            "segregated_access",
+            "strict_minimization"
+          ]
+        },
+        {
+          "name": "created_at",
+          "sensitivity": "internal",
+          "semantics": "utc_timestamp",
+          "nullable": false,
+          "null_policy": "forbidden"
+        }
+      ]
+    },
+    {
+      "schema": "app",
+      "table": "audit_events",
+      "storage_layer": "audit_append_only",
+      "rls_classification": "tenant_append_only",
+      "columns": [
+        {
+          "name": "id",
+          "sensitivity": "internal",
+          "semantics": "internal_pk",
+          "nullable": false,
+          "null_policy": "forbidden"
+        },
+        {
+          "name": "tenant_id",
+          "sensitivity": "internal",
+          "semantics": "opaque_id",
+          "nullable": false,
+          "null_policy": "forbidden"
+        },
+        {
+          "name": "event_type",
+          "sensitivity": "internal",
+          "semantics": "closed_enum",
+          "nullable": false,
+          "null_policy": "forbidden"
+        },
+        {
+          "name": "subject_ref",
+          "sensitivity": "restricted",
+          "semantics": "opaque_id",
+          "nullable": false,
+          "null_policy": "forbidden"
+        },
+        {
+          "name": "occurred_at",
+          "sensitivity": "internal",
+          "semantics": "utc_timestamp",
+          "nullable": false,
+          "null_policy": "forbidden"
+        }
+      ]
+    },
+    {
+      "schema": "app",
+      "table": "migration_history",
+      "storage_layer": "ephemeral",
+      "rls_classification": "explicitly_exempt",
+      "exempt_reason": "Migration bookkeeping table with no business data."
+    }
+  ],
+  "external_flows": [
+    {
+      "flow_id": "partner_messaging_api",
+      "partner_ref": "partner.messaging_provider",
+      "direction": "outbound",
+      "dataset": "app.contacts",
+      "columns": [
+        "email_address"
+      ],
+      "carries_personal_data": true,
+      "dpa_status": "signed"
+    },
+    {
+      "flow_id": "support_desk_sync",
+      "partner_ref": "partner.support_desk",
+      "direction": "bidirectional",
+      "dataset": "app.contacts",
+      "columns": [
+        "id",
+        "email_address"
+      ],
+      "carries_personal_data": true,
+      "dpa_status": "risk_accepted",
+      "review_due_at": "2027-06-30T00:00:00Z"
+    }
+  ],
+  "unexpected_field": true
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": "btv.data.finding.v1",
+  "code": "EXTERNAL_PROCESSOR_DPA_GAP",
+  "severity": "high",
+  "target": "partner_messaging_api",
+  "message": "Flow carries personal data but its DPA status is pending.",
+  "remediation": "Record a signed DPA status or a dated risk acceptance for the flow."
+}
