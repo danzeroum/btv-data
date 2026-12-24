@@ -70,3 +70,82 @@ jobs:
           ruff format --check .
       - name: Run tests
         run: python -m pytest -q
+
+  smoke-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the runtime only in a clean venv
+        run: |
+          python -m venv "$RUNNER_TEMP/smoke-venv"
+          "$RUNNER_TEMP/smoke-venv/bin/pip" install --upgrade pip
+          "$RUNNER_TEMP/smoke-venv/bin/pip" install reference/python
+      - name: Verify version, absence of psycopg and the CLI
+        run: |
+          set -euo pipefail
+          VENV="$RUNNER_TEMP/smoke-venv"
+          "$VENV/bin/python" - <<'EOF'
+          import importlib.metadata
+          import importlib.util
+
+          import btv_data
+          import btv_data.auditor
+          import btv_data.cli
+
+          assert btv_data.__version__ == "0.1.0", btv_data.__version__
+          assert importlib.metadata.version("btv-data") == "0.1.0"
+          assert importlib.util.find_spec("psycopg") is None, "psycopg must not be installed"
+          print("runtime import ok")
+          EOF
+          "$VENV/bin/btv-data" --version
+          "$VENV/bin/btv-data" validate --catalog examples/catalog.full.json --as-of 2027-01-15T12:00:00Z
+          "$VENV/bin/btv-data" export-rls-manifest --catalog examples/catalog.full.json \
+            --manifest-id synthetic_app --guc app.tenant_id --tenant-id-type text \
+            --owner-role app_owner --app-role app_user \
+            --context-function public.app_current_tenant --out "$RUNNER_TEMP/manifest.json"
+          "$VENV/bin/python" -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['context_function']=='public.app_current_tenant'" "$RUNNER_TEMP/manifest.json"
+          status=0
+          SMOKE_DSN=unused "$VENV/bin/btv-data" audit --catalog examples/catalog.full.json --dsn-env SMOKE_DSN || status=$?
+          test "$status" -eq 2
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start PostgreSQL 16 with scram-sha-256
+        run: |
+          set -euo pipefail
+          PW="$(openssl rand -hex 16)"
+          echo "::add-mask::$PW"
+          echo "PGTEST_PW=$PW" >> "$GITHUB_ENV"
+          docker run -d --name btv-data-pg16 -e POSTGRES_PASSWORD="$PW" \
+            -e POSTGRES_HOST_AUTH_METHOD=scram-sha-256 \
+            -e POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 \
+            -p 127.0.0.1:15435:5432 postgres:16
+          for i in $(seq 1 40); do
+            if docker exec btv-data-pg16 pg_isready -h 127.0.0.1 -U postgres; then exit 0; fi
+            sleep 1
+          done
+          docker logs btv-data-pg16
+          exit 1
+      - name: Install package with dev and postgres extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e "reference/python[dev,postgres]"
+      - name: Run PostgreSQL integration tests with zero skips
+        env:
+          BTV_REQUIRE_POSTGRES: "1"
+        run: |
+          set -euo pipefail
+          export BTV_DATA_TEST_PG_DSN="host=127.0.0.1 port=15435 user=postgres dbname=postgres password=$PGTEST_PW"
+          python -m pytest -v -rs reference/python/tests/test_postgres_auditor.py | tee "$RUNNER_TEMP/pg.log"
+          if grep -Eiq "skipped|SKIP" "$RUNNER_TEMP/pg.log"; then
+            echo "Skipped PostgreSQL tests are not allowed"
+            exit 1
+          fi

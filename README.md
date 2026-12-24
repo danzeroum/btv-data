@@ -1,6 +1,6 @@
 # btv-data
 
-Data governance grammar for the Build to Value (BTV) suite. Draft standard `BTV-DATA-STD-001`, version `0.1.0`. No tag yet.
+Data governance grammar for the Build to Value (BTV) suite. Draft standard `BTV-DATA-STD-001`, version `0.1.0`.
 
 ## Purpose
 
@@ -71,4 +71,23 @@ btv-data/
 
 ## Status
 
-Stage 1 (this document set) defines the standard. Schemas, the Python package and the PostgreSQL auditor arrive in later stacked pull requests.
+Version `0.1.0` contains the standard, the JSON Schemas, the pure Python reference package, and the read-only PostgreSQL 16 auditor with the `btv-data` command line interface.
+
+### Install and use
+
+```bash
+pip install ./reference/python              # runtime: pydantic only
+pip install "./reference/python[postgres]"  # adds psycopg for the database auditor
+
+btv-data validate --catalog examples/catalog.full.json --json
+export BTV_DATA_DSN="<dsn kept in the environment>"
+btv-data audit --catalog catalog.json --dsn-env BTV_DATA_DSN --json
+btv-data export-rls-manifest --catalog catalog.json --manifest-id my_app \
+  --guc app.tenant_id --tenant-id-type text --owner-role app_owner \
+  --app-role app_user --context-function public.app_current_tenant --out rls.manifest.json
+btv-data check-rls-sync --catalog catalog.json --rls-manifest rls.manifest.json
+```
+
+The DSN is read only from the named environment variable, never from an argument. Exit codes: `0` pass, `1` fail, `2` usage, input or connection error. Importing `btv_data.auditor` works without `psycopg`; the driver is loaded only when a database is inspected.
+
+The three introspection queries live in `sql/introspection/` and are checked against the copies embedded in the package by a test.

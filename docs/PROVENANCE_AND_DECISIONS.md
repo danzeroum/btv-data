@@ -23,6 +23,8 @@ All content in this repository is synthetic. Examples use names such as `app`, `
 - D13: The schema requires `time_bound_window` on every metric. An absent window is rejected by the schema. An inconsistent window (end not after start) yields `METRIC_NOT_SMART`.
 - D14: The only runtime dependency is `pydantic>=2,<3`. `psycopg` is an optional extra and is imported lazily.
 - D15: Claims are technical only. The package makes no legal, LGPD, ISO or DPA approval claim.
+- D16: The database DSN is read only from the environment variable named by `--dsn-env`. There is no option that takes a DSN value, so a credential never appears in a process listing or a shell history.
+- D17: The command line parsers disable `argparse` option abbreviations. Otherwise a mistyped `--dsn` would be accepted as `--dsn-env` and treat a DSN as a variable name.
 
 ## Open decisions
 
