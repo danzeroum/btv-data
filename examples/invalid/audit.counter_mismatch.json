@@ -1,0 +1,23 @@
+{
+  "schema_version": "btv.data.audit.v1",
+  "catalog_id": "synthetic_app",
+  "catalog_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "verdict": "pass",
+  "checked_at": "2027-01-15T12:00:00Z",
+  "tables_inspected": 4,
+  "columns_inspected": 17,
+  "findings_count": 3,
+  "critical_or_high_count": 0,
+  "db_inspected": true,
+  "rls_bridge_checked": true,
+  "metrics_checked": true,
+  "limitations": [
+    "Declared DPA status is not verified against any agreement."
+  ],
+  "findings": [],
+  "ledger_target": {
+    "source_pillar": "host",
+    "actor_kind": "system",
+    "subsystem": "btv-data"
+  }
+}

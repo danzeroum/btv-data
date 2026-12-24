@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://btv-data.example/schemas/btv.data.finding.v1.schema.json",
+  "title": "btv.data.finding.v1",
+  "description": "One Zero-PII finding of a BTV-DATA-STD-001 evaluation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "code", "severity", "target", "message", "remediation"],
+  "properties": {
+    "schema_version": {"const": "btv.data.finding.v1"},
+    "code": {"enum": ["UNCLASSIFIED_TABLE", "UNCLASSIFIED_COLUMN", "PHANTOM_CATALOG_TABLE", "PHANTOM_CATALOG_COLUMN", "PII_WITHOUT_GOVERNANCE", "SENSITIVE_PII_WITHOUT_SAFEGUARD", "PII_IN_APPEND_ONLY_LAYER", "FLOAT_MONEY_DETECTED", "NAIVE_TIMESTAMP_DETECTED", "NULLABILITY_MISMATCH", "IDENTITY_COLLISION", "EXTERNAL_PROCESSOR_DPA_GAP", "RISK_ACCEPTANCE_EXPIRED", "RLS_CLASSIFICATION_DRIFT", "TABLE_MISSING_IN_RLS_MANIFEST", "EXEMPT_REASON_MISMATCH", "METRIC_NOT_SMART", "METRIC_UNKNOWN_DATASET"]},
+    "severity": {"enum": ["critical", "high", "medium", "low", "info"]},
+    "target": {"type": "string", "pattern": "^[a-z_][a-z0-9_]{0,62}(\\.[a-z_][a-z0-9_]{0,62}){0,2}$"},
+    "message": {"type": "string", "minLength": 5, "maxLength": 300},
+    "remediation": {"type": "string", "minLength": 5, "maxLength": 500}
+  }
+}

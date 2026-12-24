@@ -1,0 +1,31 @@
+{
+  "schema_version": "btv.data.metric.v1",
+  "catalog_id": "synthetic_app",
+  "metrics": [
+    {
+      "metric_id": "items_published_ratio",
+      "business_question": "Are enough items published for customers to browse?",
+      "metric_kind": "effectiveness",
+      "formula": "count(items where status = published) * 100 / count(items)",
+      "source_datasets": ["app.items"],
+      "unit": "percent",
+      "target_value": 90,
+      "target_operator": "gte",
+      "review_cadence": "monthly",
+      "time_bound_window": {"starts_at": "2027-01-01T00:00:00Z", "ends_at": "2027-03-31T23:59:59Z"},
+      "okr_ref": "okr.catalog_quality"
+    },
+    {
+      "metric_id": "contact_reply_minutes",
+      "business_question": "How fast do we answer a new contact request?",
+      "metric_kind": "efficiency",
+      "formula": "p90(reply_at - created_at) in minutes over contacts",
+      "source_datasets": ["app.contacts"],
+      "unit": "minute",
+      "target_value": 240,
+      "target_operator": "lte",
+      "review_cadence": "weekly",
+      "time_bound_window": {"starts_at": "2027-01-01T00:00:00Z", "ends_at": "2027-06-30T23:59:59Z"}
+    }
+  ]
+}

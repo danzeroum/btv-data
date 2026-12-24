@@ -25,7 +25,7 @@ Every table and every column present in a managed schema MUST be declared in `da
 
 Every column MUST have exactly one `sensitivity` from the closed set: `public`, `internal`, `restricted`, `pii`, `sensitive_pii`, `secret`.
 
-- A `sensitive_pii` column MUST declare a non-empty `safeguard` (for example `encryption_at_rest`, `segregated_access`, `strict_minimization`) and a reinforced `legal_basis_justification`. A missing safeguard yields `SENSITIVE_PII_WITHOUT_SAFEGUARD`.
+- A `sensitive_pii` column MUST declare a non-empty `safeguard` from the closed set `encryption_at_rest`, `segregated_access`, `strict_minimization`, `pseudonymization`, `access_logging` and a reinforced `legal_basis_justification`. A missing safeguard yields `SENSITIVE_PII_WITHOUT_SAFEGUARD`.
 - The class is a declaration. The standard does not detect personal data by inspecting values.
 
 ## D3 - LGPD governance and the `btv-retention` hook
@@ -104,7 +104,7 @@ A metric catalog (`btv.data.metric.v1`) lists metrics. Each metric declares:
 - `target_value`: an `integer`, never a `float`.
 - `target_operator`: `gte`, `lte` or `eq`.
 - `review_cadence`: `daily`, `weekly`, `monthly` or `quarterly`.
-- `time_bound_window`: required. A missing or inconsistent window yields `METRIC_NOT_SMART`.
+- `time_bound_window`: required, with `starts_at` and `ends_at` in UTC. The schema rejects a missing window. A window whose end is not later than its start yields `METRIC_NOT_SMART`.
 - `okr_ref`: optional opaque reference.
 
 The metric catalog is a contract for a future `btv-meter`. This standard does not compute, store or visualize metric values.

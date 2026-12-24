@@ -1,0 +1,8 @@
+{
+  "schema_version": "btv.data.finding.v1",
+  "code": "SOMETHING_ELSE",
+  "severity": "low",
+  "target": "app.items",
+  "message": "Unknown code example.",
+  "remediation": "Use a code from the closed set."
+}
