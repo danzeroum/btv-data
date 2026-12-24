@@ -1,0 +1,28 @@
+# btv-data
+
+> Documentation, contracts and reference for a Build to Value pillar: a verifiable data governance grammar, a declarative dataset catalog, SMART metric contracts, an RLS manifest bridge, and a read-only PostgreSQL 16 schema drift auditor. Draft standard BTV-DATA-STD-001. No tag yet.
+
+## Read first
+- README.md: purpose, what it is not, target layout
+- AGENTS.md: MUST / MUST NOT
+- spec/BTV-DATA-STD-001.md: rules D1-D8
+- spec/HOST-OPERATIONS-CHECKLIST.md: host operations
+- schemas/: btv.data.catalog.v1, metric.v1, finding.v1, audit.v1 (added in stage 2)
+- examples/ and examples/invalid/: synthetic documents that must pass or fail (stage 2)
+- docs/PROVENANCE_AND_DECISIONS.md: closed and open decisions (stage 2)
+- docs/agent-integration-playbook.md: host wiring (stage 3)
+- reference/python/: package btv_data (only runtime dependency: pydantic) (stages 3-4)
+- sql/introspection/: read-only PostgreSQL 16 catalog queries (stage 4)
+
+## Key facts
+- The catalog must list every table and column of the managed schemas; anything else is drift.
+- Every column has exactly one sensitivity class: public, internal, restricted, pii, sensitive_pii, secret.
+- Personal data columns carry purpose, legal basis, justification and a retention reference.
+- Money uses integer minor units; floating-point physical types are findings. UTC timestamps require timestamptz.
+- Personal or secret columns are forbidden in append-only audit layers.
+- External flows that carry personal data need a signed DPA status or a dated, unexpired risk acceptance.
+- Metrics are SMART: integer target, operator, cadence and time window.
+- The auditor reads PostgreSQL catalog metadata only, in a read-only session, and never reads business rows.
+- Canonical JSON: sorted keys, UTF-8 NFC, compact separators, no float. catalog_hash is SHA-256 over it.
+- Interop with other BTV pillars is by JSON contract only.
+- Technical verification only: no legal, LGPD, ISO or DPA approval claim.
